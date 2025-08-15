@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Us Two — Weekly</title>
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Crect width='100%25' height='100%25' rx='48' ry='48' fill='%230A1322'/%3E%3Ctext x='50%25' y='57%25' dominant-baseline='middle' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, Roboto, Arial' font-size='128' fill='%23D4B254'%3EW%3C/text%3E%3C/svg%3E" />
+ <meta name="theme-color" content="#0B0E14" />
+  <style>
+    .brand{display:flex; align-items:center; gap:10px}
+.brand img{width:42px; height:42px; border-radius:12px; display:block}
+h1{
+  margin:0; font-weight:800; letter-spacing:0.3px;
+  background:linear-gradient(90deg,var(--accent1),var(--accent2));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+
+   :root{
+  /* Dark background like the logo */
+  --bg1:#0B0E14;
+  --bg2:#111827;
+
+  /* Logo gradient colors */
+  --accent1:#00D2FF;   /* cyan/blue edge */
+  --accent2:#7A43FF;   /* purple edge */
+  --accent:#4C64FF;    /* mid-blue for borders/hover */
+  --accent-rgb:76,100,255;
+
+  /* Text */
+  --text:#EAF2FF;
+  --slate:#9EA9B8;
+}
+body{ background:linear-gradient(180deg,var(--bg1),var(--bg2)); color:var(--text); }
+a{ color:var(--accent1); }
+    html,body{height:100%;}
+  body{ margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji"; }
+    .wrap{max-width:1024px; margin:0 auto; padding:16px;}
+    header{display:flex; align-items:center; justify-content:space-between; gap:12px;}
+    h1{margin:0; font-weight:700; letter-spacing:0.3px;}
+    .sub{opacity:.85; font-size:14px}
+    .controls{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.btn{border:1px solid rgba(var(--accent-rgb),.45); background:transparent; color:var(--text)}
+.btn:hover{border-color:var(--accent1)}
+.select{border:1px solid rgba(var(--accent-rgb),.45); color:var(--text)}
+.badge{border:1px solid rgba(var(--accent-rgb),.5); background:rgba(var(--accent-rgb),.18)}
+    /* GRID */
+    .grid{
+  margin-top:16px;
+  border:1px solid rgba(var(--accent-rgb),.30);
+  border-radius:16px;
+  overflow:auto;
+  backdrop-filter: blur(6px);
+  background:rgba(17,24,39,.4);
+}
+.row.head{
+  background:linear-gradient(90deg, rgba(var(--accent-rgb),.10), rgba(122,67,255,.10));
+}
+.cell{border-right:1px solid rgba(var(--accent-rgb),.18); border-top:1px solid rgba(var(--accent-rgb),.14)}
+.row .label{background:rgba(var(--accent-rgb),.08)}
+    .day{opacity:.95; font-size:14px}
+    .date{opacity:.7; font-size:12px}
+
+    /* Items */
+.item{ display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:10px; cursor:grab; min-width:0 }
+.itext[contenteditable="true"]{ outline:2px solid rgba(var(--accent-rgb),.45); border-radius:6px; padding:2px 4px }
+    .item:active{cursor:grabbing}
+    .handle{font-size:16px; opacity:.7; user-select:none; flex:0 0 auto}
+    .itext{flex:1 1 auto; min-width:0; line-height:1.25; font-size:var(--cell-fs, 15px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+    .itext[contenteditable="true"]{outline:2px solid rgba(212,178,84,.45); border-radius:6px; padding:2px 4px}
+    .del{appearance:none; border:0; background:transparent; color:var(--slate); font-size:18px; line-height:1; cursor:pointer; flex:0 0 auto}
+    .del:hover{color:#fff}
+
+    /* Add */
+    .addbtn{border:1px solid rgba(var(--accent-rgb),.55); background:rgba(255,255,255,.05)}
+.drop-hover{outline:2px dashed rgba(var(--accent-rgb),.7); outline-offset:-6px}
+    .adder{display:none}
+
+
+
+    .tip{margin-top:10px; font-size:13px; color:var(--slate)}
+    .foot{margin-top:16px; display:flex; justify-content:space-between; align-items:center; gap:12px; font-size:13px; color:var(--slate)}
+
+
+    /* Day modal */
+    dialog{border:none; border-radius:16px; padding:0; width:min(680px, 96vw); background:rgba(12,26,51,.97); color:#fff; box-shadow:0 20px 60px rgba(0,0,0,.45)}
+    .modal-head{display:flex; justify-content:space-between; align-items:center; padding:12px 16px; border-bottom:1px solid rgba(212,178,84,.25)}
+    .modal-body{padding:16px; display:grid; gap:16px}
+    @media (min-width:560px){ .modal-body{ grid-template-columns:1fr 1fr; } }
+    .mcol{border:1px solid rgba(212,178,84,.25); border-radius:12px; padding:12px}
+    .mcol h3{margin:0 0 8px 0; font-size:16px}
+    .close{appearance:none; border:1px solid rgba(212,178,84,.45); background:transparent; color:#fff; padding:6px 10px; border-radius:10px; cursor:pointer}
+    .mitems .itext{font-size:16px; white-space:normal}
+  </style>
+  </head>
+<body>
+  <div class="wrap">
+<header>
+  <div class="brand">
+    <img src="ustwologo.webp" alt="usTwo logo" />
+    <div>
+      <h1>usTwo — Weekly</h1>
+      <div class="sub" id="weekLabel">Loading week…</div>
+    </div>
+  </div>
+  <div class="controls">
+        <button class="btn" id="prevBtn" aria-label="Previous week">◀</button>
+        <button class="btn" id="thisWeekBtn">This week</button>
+        <button class="btn" id="nextBtn" aria-label="Next week">▶</button>
+        <select class="select" id="who">
+          <option value="Liam">Liam</option>
+          <option value="Marlee">Marlee</option>
+        </select>
+        <span class="badge" id="status">Offline</span>
+      </div>
+    </header>
+
+    <div class="grid" role="table" aria-label="Weekly calendar">
+      <div class="row head" role="row">
+        <div class="cell label" role="columnheader">&nbsp;</div>
+        <div class="cell dayhead" data-day="0" role="columnheader"><div class="day">M</div><div class="date" id="d0"></div></div>
+        <div class="cell dayhead" data-day="1" role="columnheader"><div class="day">T</div><div class="date" id="d1"></div></div>
+        <div class="cell dayhead" data-day="2" role="columnheader"><div class="day">W</div><div class="date" id="d2"></div></div>
+        <div class="cell dayhead" data-day="3" role="columnheader"><div class="day">T</div><div class="date" id="d3"></div></div>
+        <div class="cell dayhead" data-day="4" role="columnheader"><div class="day">F</div><div class="date" id="d4"></div></div>
+        <div class="cell dayhead" data-day="5" role="columnheader"><div class="day">S</div><div class="date" id="d5"></div></div>
+        <div class="cell dayhead" data-day="6" role="columnheader"><div class="day">S</div><div class="date" id="d6"></div></div>
+      </div>
+
+      <!-- Liam row -->
+      <div class="row" role="row">
+        <div class="cell label" role="rowheader">Liam</div>
+        <div class="cell droptarget" data-owner="Liam" data-day="0"><button class="addbtn" title="Add">＋</button><ul class="items"></ul><form class="adder"><input placeholder="Add…" aria-label="Add item for Liam Monday"><button type="submit">Add</button></form></div>
+        <div class="cell droptarget" data-owner="Liam" data-day="1"><button class="addbtn" title="Add">＋</button><ul class="items"></ul><form class="adder"><input placeholder="Add…"><button type="submit">Add</button></form></div>
+        <div class="cell droptarget" data-owner="Liam" data-day="2"><button class="addbtn" title="Add">＋</button><ul class="items"></ul><form class="adder"><input placeholder="Add…"><button type="submit">Add</button></form></div>
+        <div class="cell droptarget" data-owner="Liam" data-day="3"><button class="addbtn" title="Add">＋</button><ul class="items"></ul><form class="adder"><input placeholder="Add…"><button type="submit">Add</button></form></div>
+        <div class="cell droptarget" data-owner="Liam" data-day="4"><button class="addbtn" title="Add">＋</button><ul class="items"></ul><form class="adder"><input placeholder="Add…"><button type="submit">Add</button></form></div>
+        <div class="cell droptarget" data-owner="Liam" data-day="5"><button class="addbtn" title="Add">＋</button><ul class="items"></ul><form class="adder"><input placeholder="Add…"><button type="submit">Add</button></form></div>
+        <div class="cell droptarget" data-owner="Liam" data-day="6"><button class="addbtn" title="Add">＋</button><ul class="items"></ul><form class="adder"><input placeholder="Add…"><button type="submit">Add</button></form></div>
+      </div>
+
+      <!-- Marlee row -->
+      <div class="row" role="row">
+        <div class="cell label" role="rowheader">Marlee</div>
+        <div class="cell droptarget" data-owner="Marlee" data-day="0"><button class="addbtn" title="Add">＋</button><ul class="items"></ul><form class="adder"><input placeholder="Add…"><button type="submit">Add</button></form></div>
+        <div class="cell droptarget" data-owner="Marlee" data-day="1"><button class="addbtn" title="Add">＋</button><ul class="items"></ul><form class="adder"><input placeholder="Add…"><button type="submit">Add</button></form></div>
+        <div class="cell droptarget" data-owner="Marlee" data-day="2"><button class="addbtn" title="Add">＋</button><ul class="items"></ul><form class="adder"><input placeholder="Add…"><button type="submit">Add</button></form></div>
+        <div class="cell droptarget" data-owner="Marlee" data-day="3"><button class="addbtn" title="Add">＋</button><ul class="items"></ul><form class="adder"><input placeholder="Add…"><button type="submit">Add</button></form></div>
+        <div class="cell droptarget" data-owner="Marlee" data-day="4"><button class="addbtn" title="Add">＋</button><ul class="items"></ul><form class="adder"><input placeholder="Add…"><button type="submit">Add</button></form></div>
+        <div class="cell droptarget" data-owner="Marlee" data-day="5"><button class="addbtn" title="Add">＋</button><ul class="items"></ul><form class="adder"><input placeholder="Add…"><button type="submit">Add</button></form></div>
+        <div class="cell droptarget" data-owner="Marlee" data-day="6"><button class="addbtn" title="Add">＋</button><ul class="items"></ul><form class="adder"><input placeholder="Add…"><button type="submit">Add</button></form></div>
+      </div>
+    </div>
+
+    <div class="tip">Tap a day header to <strong>expand that day</strong>. Tap an item to open the day view on that item. <strong>Double‑click</strong> an item to edit inline. Use the <strong>＋</strong> to add quickly.</div>
+    <div class="foot">
+      <div><span class="muted">Install:</span> open on your phone → share/menu → <em>Add to Home Screen</em>.</div>
+      <a href="#" id="notifyLink">Enable notifications</a>
+    </div>
+  </div>
+
+  <!-- Day modal -->
+  <dialog id="dayModal">
+    <div class="modal-head">
+      <div id="modalTitle">Day</div>
+      <button class="close" id="closeModal">Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="mcol" data-owner="Liam">
+        <h3>Liam</h3>
+        <ul class="items mitems" id="mLiam"></ul>
+        <form class="adder" id="mAddLiam"><input placeholder="Add…"><button type="submit">Add</button></form>
+      </div>
+      <div class="mcol" data-owner="Marlee">
+        <h3>Marlee</h3>
+        <ul class="items mitems" id="mMarlee"></ul>
+        <form class="adder" id="mAddMarlee"><input placeholder="Add…"><button type="submit">Add</button></form>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module">
+    // Boot AFTER DOM is ready to avoid null refs like weekLabel
+    function boot(){
+      // ===== Manifest (no document.write) =====
+      function iconURL(size){ const c=document.createElement('canvas'); c.width=c.height=size; const g=c.getContext('2d'); g.fillStyle='#0A1322'; g.fillRect(0,0,size,size); g.fillStyle='#D4B254'; g.font=`${size*0.45}px system-ui`; g.textAlign='center'; g.textBaseline='middle'; g.fillText('W', size/2, size/2+size*0.05); return c.toDataURL('image/png'); }
+      const manifest = { name:'Us Two — Weekly', short_name:'Us Two', display:'standalone', start_url:'.', background_color:'#0A1322', theme_color:'#0A1322', icons:[{src:iconURL(192),sizes:'192x192',type:'image/png'},{src:iconURL(512),sizes:'512x512',type:'image/png'}] };
+      const blob = new Blob([JSON.stringify(manifest)], {type:'application/json'}); const link=document.createElement('link'); link.rel='manifest'; link.href=URL.createObjectURL(blob); document.head.appendChild(link);
+
+      // ===== Safe service worker registration (no blob: URLs) =====
+      if ('serviceWorker' in navigator){
+        try{
+          const isHTTPS = location.protocol==='https:' || location.hostname==='localhost';
+          if(isHTTPS){
+            // Expect a real sw.js file next to index.html. If missing, ignore.
+            navigator.serviceWorker.register('./sw.js').catch(()=>{/* offline opt-out */});
+          }
+        }catch(e){ /* ignore */ }
+      }
+
+      // ===== Time helpers (Brisbane) =====
+      const SUPABASE_URL = "PASTE_SUPABASE_URL";
+      const SUPABASE_ANON = "PASTE_SUPABASE_ANON_KEY";
+      const tz='Australia/Brisbane';
+      function startOfWeek(d){ const z=new Date(d.toLocaleString('en-US',{timeZone:tz})); const day=(z.getDay()+6)%7; const s=new Date(z); s.setDate(z.getDate()-day); s.setHours(0,0,0,0); return s; }
+      function addDays(date,n){ const d=new Date(date); d.setDate(d.getDate()+n); d.setHours(0,0,0,0); return d; }
+      function ymdTz(date){ const z=new Date(date.toLocaleString('en-US',{timeZone:tz})); const y=z.getFullYear(); const m=String(z.getMonth()+1).padStart(2,'0'); const d=String(z.getDate()).padStart(2,'0'); return `${y}-${m}-${d}`; }
+
+      // ===== DOM refs (guaranteed to exist) =====
+      const weekLabel=document.getElementById('weekLabel');
+      const daysEls=[...document.querySelectorAll('[id^=d]')];
+      const statusEl=document.getElementById('status');
+      const whoSel=document.getElementById('who');
+      const cells=[...document.querySelectorAll('.cell.droptarget')];
+      const modal=document.getElementById('dayModal');
+      const closeModal=document.getElementById('closeModal');
+      const cache = {};
+
+      // ===== UI state =====
+      whoSel.value = localStorage.getItem('ustwo_who') || 'Liam';
+      whoSel.addEventListener('change', ()=> localStorage.setItem('ustwo_who', whoSel.value));
+      let currentWeekStart = startOfWeek(new Date());
+
+      function renderHeader(){
+        const fmt=new Intl.DateTimeFormat('en-AU',{month:'short',day:'numeric'});
+        daysEls.forEach((el,i)=>{ el.textContent=fmt.format(addDays(currentWeekStart,i)); });
+        if(weekLabel) weekLabel.textContent=`${fmt.format(currentWeekStart)} — ${fmt.format(addDays(currentWeekStart,6))}`;
+      }
+      document.getElementById('prevBtn').onclick = ()=>{ currentWeekStart=addDays(currentWeekStart,-7); loadWeek(); };
+      document.getElementById('nextBtn').onclick = ()=>{ currentWeekStart=addDays(currentWeekStart, +7); loadWeek(); };
+      document.getElementById('thisWeekBtn').onclick= ()=>{ currentWeekStart=startOfWeek(new Date()); loadWeek(); };
+
+      function keyFor(owner,day){ return `${ymdTz(currentWeekStart)}|${owner}|${day}`; }
+
+      // Fit text
+      function fitCell(cell){ let size=15; const min=11; cell.style.setProperty('--cell-fs', size+'px'); const fits=()=>cell.scrollHeight<=cell.clientHeight; if(fits()) return; while(size>min && !fits()){ size--; cell.style.setProperty('--cell-fs', size+'px'); } }
+      function refitAll(){ cells.forEach(fitCell); }
+      window.addEventListener('resize',()=>{ clearTimeout(window.__fitTimer); window.__fitTimer=setTimeout(refitAll,120); });
+
+      function getItems(listEl){ return [...listEl.querySelectorAll('.itext')].map(e=>e.textContent.trim()).filter(Boolean); }
+
+      // Build item DOM
+      function startInlineEdit(it, cell, idx){
+  it.setAttribute('contenteditable','true');
+  it.focus();
+  it.addEventListener('blur', function onb(){
+    it.removeEventListener('blur',onb);
+    it.removeAttribute('contenteditable');
+    const list = cell.querySelector('.items');
+    const itemsNow = getItems(list);
+    itemsNow[idx] = it.textContent.trim();
+    window.saveCell(cell.dataset.owner, +cell.dataset.day, itemsNow); // ← changed
+    fitCell(cell);
+  });
+}
+      function renderCell(cell, items){
+  const list = cell.querySelector('.items');
+  list.innerHTML = '';
+  (items||[]).forEach((txt,idx)=>{
+    const li = document.createElement('li');
+    li.className='item';
+    li.draggable=true;
+    li.dataset.idx=idx;
+    li.title=txt;
+    li.innerHTML = `<span class="handle">≡</span><div class="itext" spellcheck="false"></div><button class="del" aria-label="Delete">×</button>`;
+    const it = li.querySelector('.itext');
+    it.textContent = txt;
+    li.addEventListener('click',(e)=>{ if(e.detail===1){ openDay(+cell.dataset.day, cell.dataset.owner, idx); } });
+    it.addEventListener('dblclick',()=> startInlineEdit(it, cell, idx));
+    it.addEventListener('keydown',(e)=>{ if(it.isContentEditable && e.key==='Enter'){ e.preventDefault(); it.blur(); }});
+    li.addEventListener('dragstart',e=>{
+      e.dataTransfer.setData('text/plain', JSON.stringify({owner:cell.dataset.owner, day:+cell.dataset.day, idx, text:txt}));
+      e.dataTransfer.effectAllowed='move';
+    });
+    li.querySelector('.del').addEventListener('click',(e)=>{
+      e.stopPropagation();
+      const itemsNow = getItems(list);
+      itemsNow.splice(idx,1);
+      window.saveCell(cell.dataset.owner, +cell.dataset.day, itemsNow); // ← changed
+      renderCell(cell, itemsNow);
+    });
+    list.appendChild(li);
+  });
+  fitCell(cell);
+}
+// Safe defaults so UI works before backend loads
+window.saveCell = (owner, day, items)=>{
+  const key=`${ymdTz(currentWeekStart)}|${owner}|${day}`;
+  cache[key]=items;
+  try { localStorage.setItem(key, JSON.stringify(items)); } catch {}
+  const cell=document.querySelector(`.cell[data-owner="${owner}"][data-day="${day}"]`);
+  if (cell) renderCell(cell, items);
+  refitAll();
+};
+window.loadWeek = ()=>{
+  renderHeader();
+  document.querySelectorAll('.cell.droptarget').forEach(cell=>{
+    const key=`${ymdTz(currentWeekStart)}|${cell.dataset.owner}|${+cell.dataset.day}`;
+    let arr=[]; try { arr=JSON.parse(localStorage.getItem(key)||'[]'); } catch {}
+    cache[key]=arr; renderCell(cell, arr);
+  });
+  refitAll();
+};
+
+// Add-new inline helper: creates an item, saves, re-renders, and focuses it
+function addItemToCell(cell){
+  const owner = cell.dataset.owner;
+  const day   = +cell.dataset.day;
+  const key   = keyFor(owner, day);
+  const arr   = cache[key] ? [...cache[key]] : [];
+  const placeholder = 'New';
+  arr.push(placeholder);
+  window.saveCell(owner, day, arr);  // ← changed
+  renderCell(cell, arr);
+  const last = cell.querySelector('.items').lastElementChild;
+  if (last) startInlineEdit(last.querySelector('.itext'), cell, arr.length - 1);
+}
+// DnD & Add buttons
+cells.forEach(cell=>{
+  cell.addEventListener('dragover', e=>{
+    e.preventDefault();
+    e.dataTransfer.dropEffect='move';
+    cell.classList.add('drop-hover');
+  });
+  cell.addEventListener('dragleave', ()=> cell.classList.remove('drop-hover'));
+  cell.addEventListener('drop', e=>{
+    e.preventDefault();
+    cell.classList.remove('drop-hover');
+    let payload;
+    try { payload = JSON.parse(e.dataTransfer.getData('text/plain')||''); } catch {}
+    if(!payload) return;
+    const fromKey = keyFor(payload.owner, payload.day);
+    const toKey   = keyFor(cell.dataset.owner, +cell.dataset.day);
+    const fromArr = cache[fromKey] ? [...cache[fromKey]] : [];
+    const [moved] = fromArr.splice(payload.idx, 1);
+    const toArr   = cache[toKey] ? [...cache[toKey]] : [];
+    if (moved) toArr.push(moved);
+    window.saveCell(payload.owner, payload.day, fromArr);
+    window.saveCell(cell.dataset.owner, +cell.dataset.day, toArr);
+  });
+
+  const addBtn = cell.querySelector('.addbtn');
+  addBtn.addEventListener('click', (e)=>{
+    e.stopPropagation();          // don’t trigger day header
+    addItemToCell(cell);          // each tap adds another item
+  });
+});
+
+
+      // Day modal
+      const dayHeads=document.querySelectorAll('.dayhead'); dayHeads.forEach(h=> h.addEventListener('click', ()=> openDay(+h.dataset.day)));
+      closeModal.addEventListener('click',()=> modal.close());
+      function openDay(dayIdx, focusOwner=null, highlightIdx=null, focusAdder=false){ const fmt=new Intl.DateTimeFormat('en-AU',{weekday:'long',month:'short',day:'numeric'}); document.getElementById('modalTitle').textContent = fmt.format(addDays(currentWeekStart, dayIdx)); const keyL=keyFor('Liam',dayIdx), keyM=keyFor('Marlee',dayIdx); renderModalList('mLiam', cache[keyL]||[], 'Liam', dayIdx); renderModalList('mMarlee', cache[keyM]||[], 'Marlee', dayIdx); modal.showModal(); if(focusOwner){ const listId=focusOwner==='Liam'?'mLiam':'mMarlee'; const list=document.getElementById(listId); if(highlightIdx!=null){ const li=list.children[highlightIdx]; if(li){ li.scrollIntoView({block:'center'}); li.style.outline='2px solid rgba(212,178,84,.7)'; setTimeout(()=> li.style.outline='none',1200); } } if(focusAdder){ const form=document.getElementById(focusOwner==='Liam'?'mAddLiam':'mAddMarlee'); form.querySelector('input').focus(); } } }
+      function renderModalList(listId, items, owner, dayIdx){ const ul=document.getElementById(listId); ul.innerHTML=''; (items||[]).forEach((txt,idx)=>{ const li=document.createElement('li'); li.className='item'; li.draggable=true; li.dataset.idx=idx; li.innerHTML=`<span class=\"handle\">≡</span><div class=\"itext\"></div><button class=\"del\" aria-label=\"Delete\">×</button>`; const it=li.querySelector('.itext'); it.textContent=txt; it.style.whiteSpace='normal'; it.addEventListener('dblclick',()=>{ it.setAttribute('contenteditable','true'); it.focus(); }); it.addEventListener('keydown',(e)=>{ if(it.isContentEditable && e.key==='Enter'){ e.preventDefault(); it.blur(); }}); it.addEventListener('blur',()=>{ const key=keyFor(owner,dayIdx); const arr=[...(cache[key]||[])]; arr[idx]=it.textContent.trim(); window.saveCell(owner,dayIdx,arr); renderModalList(listId,arr,owner,dayIdx); }); li.addEventListener('dragstart',e=>{ e.dataTransfer.setData('text/plain', JSON.stringify({owner, day:dayIdx, idx, text:txt})); e.dataTransfer.effectAllowed='move'; }); li.querySelector('.del').addEventListener('click',()=>{ const key=keyFor(owner,dayIdx); const arr=[...(cache[key]||[])]; arr.splice(idx,1); window.saveCell(owner,dayIdx,arr); renderModalList(listId,arr,owner,dayIdx); }); ul.appendChild(li); }); const formId=listId==='mLiam'?'mAddLiam':'mAddMarlee'; const form=document.getElementById(formId); form.onsubmit=(e)=>{ e.preventDefault(); const input=form.querySelector('input'); const txt=(input.value||'').trim(); if(!txt) return; const key=keyFor(owner,dayIdx); const arr=cache[key]?[...cache[key]]:[]; arr.push(txt); input.value=''; window.saveCell(owner,dayIdx,arr); renderModalList(listId,arr,owner,dayIdx); }; }
+
+      // ===== Data/cache + sync =====
+     // ===== Data/cache + sync =====
+import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.2/+esm').then(({createClient})=>{
+  if(!SUPABASE_URL.startsWith('http')){
+    toast('Local mode (no sync). Add Supabase keys to enable realtime.');
+    statusEl.textContent='Demo (local only)';
+    attachLocal();
+    renderHeader();
+    return;
+  }
+
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON, { auth:{ persistSession:false } });
+
+  statusEl.textContent='Connecting…';
+  supabase.from('events').select('count',{count:'estimated', head:true})
+    .then(()=> statusEl.textContent='Online')
+    .catch(()=> statusEl.textContent='Offline');
+
+  async function loadWeek(){
+    renderHeader();
+    cells.forEach(cell=>{
+      cache[keyFor(cell.dataset.owner, +cell.dataset.day)] = [];
+      renderCell(cell,[]);
+    });
+    const {data,error} = await supabase
+      .from('events')
+      .select('day, owner, text, week_start')
+      .eq('week_start', ymdTz(currentWeekStart));
+    if(error){ console.error(error); toast('Error loading'); return; }
+    (data || []).forEach(row=>{
+      cache[keyFor(row.owner,row.day)] = (row.text || '').split('\n').map(s=>s.trim()).filter(Boolean);
+    });
+    cells.forEach(cell=>{
+      renderCell(cell, cache[keyFor(cell.dataset.owner, +cell.dataset.day)] || []);
+    });
+    refitAll();
+  }
+
+  async function saveCell(owner, day, items){
+    const key = keyFor(owner,day);
+    cache[key] = items;
+    const payload = {
+      week_start: ymdTz(currentWeekStart),
+      day, owner,
+      text: (items || []).join('\n')
+    };
+    const {error} = await supabase.from('events').upsert(payload, { onConflict:'week_start,day,owner' });
+    if(error){ console.error(error); toast('Save failed'); }
+  }
+
+  // expose Supabase-backed versions
+  window.saveCell = saveCell;
+  window.loadWeek = loadWeek;
+
+  supabase.channel('events-changes')
+    .on('postgres_changes',{event:'*',schema:'public',table:'events'},(payload)=>{
+      const row = payload.new || payload.old;
+      if(ymdTz(currentWeekStart) !== row.week_start) return;
+      const cell = cells.find(c=> +c.dataset.day===row.day && c.dataset.owner===row.owner);
+      if(!cell) return;
+      const items = (payload.eventType==='DELETE' ? [] : (payload.new?.text || ''))
+        .split('\n').map(s=>s.trim()).filter(Boolean);
+      cache[keyFor(row.owner,row.day)] = items;
+      renderCell(cell,items);
+      refitAll();
+    })
+    .subscribe();
+
+  loadWeek();
+});
+
+      function attachLocal(){
+  function load(){
+    renderHeader();
+    cells.forEach(cell=>{
+      const key = keyFor(cell.dataset.owner, +cell.dataset.day);
+      const arr = JSON.parse(localStorage.getItem(key) || '[]');
+      cache[key] = arr;
+      renderCell(cell, arr);
+    });
+    refitAll();
+  }
+
+  function saveCellLocal(owner,day,items){
+    const key = keyFor(owner,day);
+    cache[key] = items;
+    localStorage.setItem(key, JSON.stringify(items));
+    const cell = document.querySelector(`.cell[data-owner="${owner}"][data-day="${day}"]`);
+    if (cell) renderCell(cell, items);
+    refitAll();
+  }
+
+  window.saveCell = saveCellLocal;
+  window.loadWeek = load;
+  load();
+}
+      // Notifications & toast
+      const notifyLink=document.getElementById('notifyLink'); notifyLink.addEventListener('click', async (e)=>{ e.preventDefault(); if(!('Notification' in window)) return toast('Notifications not supported'); const perm=await Notification.requestPermission(); toast(perm==='granted'?'Notifications on':'Notifications blocked'); });
+      let toastTimer; function toast(text){ clearTimeout(toastTimer); const t=document.createElement('div'); t.className='toast'; t.textContent=text; document.body.appendChild(t); toastTimer=setTimeout(()=> t.remove(), 2400); }
+
+      // Expose some internals for tests
+      window.__app={ renderHeader, startOfWeek, addDays, ymdTz, openDay, weekLabel, modal };
+      renderHeader();
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+
+    // ===== Minimal self-tests (run with ?test=1) =====
+    function runTests(){
+      console.log('Running tests…');
+      // 1) ymdTz format
+      const d = new Date('2025-08-15T12:34:56Z'); console.assert(/\d{4}-\d{2}-\d{2}/.test(__app.ymdTz(d)), 'ymdTz returns YYYY-MM-DD');
+      // 2) header writes to weekLabel (fixes null .textContent error)
+      __app.renderHeader(); console.assert(__app.weekLabel && __app.weekLabel.textContent.length>0, 'weekLabel exists and was updated');
+      // 3) date cells count 7
+      const dates=[...document.querySelectorAll('[id^=d]')]; console.assert(dates.length===7, '7 day headers rendered');
+    const firstCell=document.querySelector('.cell.droptarget');
+const list=firstCell.querySelector('.items');
+const before=list.children.length;
+const btn=firstCell.querySelector('.addbtn'); console.assert(!!btn, '+ button exists');
+
+btn.click();
+setTimeout(()=>{
+  const after1=list.children.length; console.assert(after1===before+1, '+ click adds one item');
+  btn.click();
+  setTimeout(()=>{
+    const after2=list.children.length; console.assert(after2===before+2, 'second + click adds another');
+    console.log('Tests done');
+  }, 120);
+}, 120);
+    }
+    if (location.search.includes('test=1')) window.addEventListener('load', ()=> setTimeout(runTests, 200));
+  </script>
+
+  <details class="wrap" style="max-width:1024px; margin-top:16px;">
+    <summary style="cursor:pointer; color:#D4B254;">Setup help (Supabase + deploy)</summary>
+    <ol>
+      <li><strong>Create Supabase project</strong> → copy <em>Project URL</em> & <em>anon public key</em> (Settings → API).</li>
+      <li>SQL Editor → run:
+        <pre style="white-space:pre-wrap; border:1px solid rgba(212,178,84,.3); padding:12px; border-radius:12px; background:rgba(12,26,51,.4); color:#fff">CREATE TABLE IF NOT EXISTS public.events (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  week_start date NOT NULL,
+  day smallint NOT NULL CHECK (day BETWEEN 0 AND 6),
+  owner text NOT NULL CHECK (owner IN ('Liam','Marlee')),
+  text text DEFAULT '',
+  updated_at timestamptz DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS events_unique ON public.events(week_start, day, owner);</pre>
+      </li>
+      <li><strong>Realtime</strong>: Database → Replication → add <code>public.events</code> with INSERT, UPDATE, DELETE.</li>
+      <li><strong>RLS</strong>: leave <em>disabled</em> for now to keep it simple. (You can secure later.)</li>
+      <li><strong>Service worker (optional offline):</strong> create a file named <code>sw.js</code> next to this <code>index.html</code> with:
+        <pre style="white-space:pre-wrap; border:1px solid rgba(212,178,84,.3); padding:12px; border-radius:12px; background:rgba(12,26,51,.4); color:#fff">self.addEventListener('install', e => {
+  e.waitUntil(caches.open('ustwo-static-v1').then(c => c.addAll(['./'])));
+});
+self.addEventListener('fetch', e => {
+  e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+});</pre>
+        Then redeploy. Registration only runs on HTTPS/localhost.
+      </li>
+      <li>Back in this file, find <code>SUPABASE_URL</code> and <code>SUPABASE_ANON</code> and paste your values.</li>
+      <li><strong>Deploy</strong>: drag‑drop this HTML file (and <code>sw.js</code> if using offline) to Cloudflare Pages. Open on both phones, tap “Add to Home Screen”.</li>
+      <li><strong>Use</strong>: add items in each day cell. Tap to open the day; <strong>double‑click to edit</strong>; drag between days/people; use <strong>＋</strong> to add quickly.</li>
+    </ol>
+    <p class="tip">This single-file app supports local/offline reading; syncing requires Supabase. Push notifications while fully closed require a server.</p>
+  </details>
+</body>
+</html>
